@@ -1,56 +1,75 @@
-# 👻 Ghost-Net: Real-time Network Intrusion Detection
+# 👻 Ghost-Net — Proactive Threat Detection
 
-Ghost-Net is a lightweight, Python-powered Network Intrusion Detection System (IDS) focused on identifying **TCP SYN scans**. This project simulates a professional security dashboard for real-time network traffic monitoring.
+A terminal-based Intrusion Detection System (IDS) built in Python using Scapy. Monitors network traffic in real time, detects TCP SYN port scans, and displays a live dashboard with threat classification.
 
----
-
-## 🚀 Key Features
-
-- **Live Traffic Monitoring** — captures TCP SYN packets (connection attempts) using the Scapy library.
-- **Dynamic Threat Leveling** — automatically evaluates the risk level of IP addresses based on request frequency.
-- **Visual Terminal UI** — clean dashboard using ASCII graphics, color coding, and live event logging.
-- **Incident Reporting** — automatically generates a forensic report upon stopping the monitor.
+Paired with a SYN scan simulator to demonstrate the full **attacker vs. defender** workflow.
 
 ---
 
-## 🛠️ Technical Details
+## Features
 
-Ghost-Net detects **Half-open scanning** — a technique used by attackers to map open ports without completing the TCP handshake:
+- Live terminal dashboard with color-coded threat levels (STABLE / WARNING / CRITICAL)
+- Detects TCP SYN port scanning in real time
+- Automatic incident report generation on exit
+- Lightweight packet capture via Scapy (no packets stored in memory)
 
-```
-Attacker  →  SYN     →  Target
-Target    →  SYN-ACK →  Attacker
-Attacker ignores ACK   ← Ghost-Net flags the threat
+---
+
+## Requirements
+
+```bash
+pip install scapy
 ```
 
-### Requirements
-
-| Dependency  | Description               |
-|-------------|---------------------------|
-| Python 3.x  | Core runtime              |
-| Scapy       | `pip install scapy`       |
-| sudo / root | Access to network adapter |
+> Requires Python 3.7+
 
 ---
 
-## 📦 How to Run
+## Usage
 
-**1. Start Ghost-Net (defender):**
+**1. Start the IDS (requires root):**
 ```bash
 sudo python3 ghost_net.py
 ```
 
-**2. Start the attack simulation (attacker):**
+**2. In a second terminal, run the attack simulator (requires root):**
 ```bash
-sudo python3 attacker.py
+sudo python3 simulate_attack.py
+```
+
+Watch the dashboard detect and classify the incoming SYN scan in real time.
+
+Press `Ctrl+C` to stop — a report will be saved automatically to `report.txt`.
+
+---
+
+## Project Structure
+
+```
+ghost-net/
+├── ghost_net.py        # IDS — monitors traffic, renders dashboard
+├── simulate_attack.py  # Red team — generates SYN packets for testing
+└── report.txt          # Auto-generated incident report (created on exit)
 ```
 
 ---
 
-## 📊 Incident Report
+## Known Limitations
 
-After pressing `Ctrl+C`, Ghost-Net automatically generates `report.txt` — a structured table of all captured threats, including IP addresses, target ports, and connection attempt counts.
+This is a demo/educational project. Known limitations for production use:
+
+- **Interface hardcoded to `lo` (loopback)** — real deployment would need configurable interface selection (e.g. `eth0`, `wlan0`)
+- **Dashboard refresh rate fixed at 0.5s** — under extreme flood conditions some packets may still be missed at the display level (all packets are still counted correctly)
+- **No persistent storage** — threat data is held in memory only; restarting clears all history except the final report
 
 ---
 
-*Created as part of Cyber Security studies on a Latitude E6440.*
+## Tech Stack
+
+`Python` · `Scapy` · `Threading` · `Linux`
+
+---
+
+## Author
+
+[Didinga](https://github.com/Didinga)
